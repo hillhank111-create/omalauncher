@@ -42,7 +42,7 @@ git -C "$SRC" checkout -q FETCH_HEAD
 echo "fetching onnxruntime $ORT_VERSION"
 curl -fsSL "https://github.com/csukuangfj/onnxruntime-libs/releases/download/v$ORT_VERSION/onnxruntime-android-$ORT_VERSION.zip" \
   -o "$WORK/onnxruntime.zip"
-echo "$ORT_SHA  $WORK/onnxruntime.zip" | shasum -a 256 -c --status || { echo "onnxruntime $ORT_VERSION: SHA256 mismatch" >&2; exit 1; }
+echo "$ORT_SHA  $WORK/onnxruntime.zip" | sha256sum -c --status || { echo "onnxruntime $ORT_VERSION: SHA256 mismatch" >&2; exit 1; }
 unzip -q "$WORK/onnxruntime.zip" -d "$WORK/onnxruntime"
 
 echo "building sherpa-onnx"

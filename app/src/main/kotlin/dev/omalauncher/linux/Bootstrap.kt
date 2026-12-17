@@ -25,6 +25,7 @@ import java.io.BufferedInputStream
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.nio.file.Files
 import java.security.DigestInputStream
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
@@ -32,8 +33,9 @@ import java.util.zip.GZIPInputStream
 import kotlin.concurrent.thread
 
 private const val TAG = "bootstrap"
-private const val ROOTFS_URL = "http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz"
-private const val TARBALL = "ArchLinuxARM-aarch64-latest.tar.gz"
+// Rootfs is bundled in APK assets as rootfs.tar.zst
+// private const val ROOTFS_URL = "http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz"
+// private const val TARBALL = "ArchLinuxARM-aarch64-latest.tar.gz"
 
 private const val NETWORK_TRIES = 3
 
@@ -397,49 +399,22 @@ class Bootstrap(
 
     /** The server's "latest" moves: a download resumes only while If-Range says it's still the same file. */
     private fun obtainTarball(): File {
-        val external = context.getExternalFilesDir(null)?.let { File(it, TARBALL) }
-        if (external != null && external.exists()) return external
-        val target = File(context.cacheDir, TARBALL)
+        // Rootfs is bundled in APK assets - copy from assets to cache
+        val target = File(context.cacheDir, "rootfs.tar.zst")
         if (target.exists()) return target
-        val partial = File(context.cacheDir, "$TARBALL.part")
-        val validator = File(context.cacheDir, "$TARBALL.version")
-        requireSpace(TARBALL_SPACE - (if (partial.exists()) partial.length() else 0L) + SYSTEM_SPACE)
-        report(Stage.Download, text(R.string.linux_step_download), 0f)
-        val conn = openHttp(ROOTFS_URL)
-        connection = conn
-        try {
-            checkCancelled()
-            download(conn, partial, validator)
-        } finally {
-            connection = null
-            conn.disconnect()
-        }
-        checkCancelled()
-        check(partial.renameTo(target)) { text(R.string.linux_error_move_download) }
-        validator.delete()
-        return target
-    }
 
-    private fun download(
-        conn: HttpURLConnection,
-        partial: File,
-        validator: File,
-    ) {
-        val have = if (partial.exists() && validator.exists()) partial.length() else 0L
-        if (have > 0) {
-            conn.setRequestProperty("Range", "bytes=$have-")
-            conn.setRequestProperty("If-Range", validator.readText())
-        }
-        val resumed = conn.responseCode == HttpURLConnection.HTTP_PARTIAL
-        if (conn.responseCode !in 200..299) error(text(R.string.linux_error_http, conn.responseCode))
-        val start = if (resumed) have else 0L
-        val total = conn.contentLengthLong.let { if (it > 0) it + start else -1L }
-        (conn.getHeaderField("ETag") ?: conn.getHeaderField("Last-Modified"))?.let(validator::writeText) ?: validator.delete()
-        conn.inputStream.use { input ->
-            java.io.FileOutputStream(partial, resumed).use { out ->
+        val assetName = "rootfs.tar.zst"
+        val partial = File(context.cacheDir, "$assetName.part")
+        requireSpace(TARBALL_SPACE + SYSTEM_SPACE)
+        report(Stage.Download, text(R.string.linux_step_download), 0f)
+
+        // Extract from APK assets
+        context.assets.open(assetName).use { input ->
+            java.io.FileOutputStream(partial).use { out ->
                 val buf = ByteArray(1 shl 16)
-                var done = start
+                var done = 0L
                 var lastReport = 0L
+                val total = input.available().toLong()
                 while (true) {
                     checkCancelled()
                     val n = input.read(buf)
@@ -457,7 +432,10 @@ class Bootstrap(
                 }
             }
         }
-        check(total <= 0 || partial.length() == total) { text(R.string.linux_error_cut_short) }
+
+        checkCancelled()
+        check(partial.renameTo(target)) { text(R.string.linux_error_move_download) }
+        return target
     }
 
     private fun extract(tarball: File) {
@@ -524,7 +502,7 @@ class Bootstrap(
             conf
                 .readText()
                 .replace(Regex("(?m)^(DownloadUser|CheckSpace|DisableSandbox|DisableDownloadTimeout|NoExtract)\\b.*\n"), "")
-                .replaceFirst("[options]", "[options]\nDisableSandbox\nDisableDownloadTimeout\n$NO_EXTRACT"),
+                .replaceFirst("\\[options\\]", "[options]\nDisableSandbox\nDisableDownloadTimeout\n$NO_EXTRACT"),
         )
     }
 
