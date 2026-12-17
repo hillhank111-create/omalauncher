@@ -28,7 +28,7 @@ fetch() {
   local name=$1 url=$2 sha=$3
   echo "fetching $name source"
   curl -fsSL "$url" -o "$WORK/$name.archive"
-  echo "$sha  $WORK/$name.archive" | shasum -a 256 -c --status || { echo "$name: SHA256 mismatch" >&2; exit 1; }
+  echo "$sha  $WORK/$name.archive" | sha256sum -c --status || { echo "$name: SHA256 mismatch" >&2; exit 1; }
   (cd "$WORK" && bsdtar xf "$name.archive")
 }
 
@@ -53,7 +53,9 @@ SDK="${ANDROID_HOME:-$(sed -n 's/^sdk\.dir=//p' "$ROOT/local.properties" 2>/dev/
 # Not ANDROID_NDK_HOME: CI runners point it at an older default NDK.
 NDK="$SDK/ndk/$NDK_VERSION"
 [ -d "$NDK" ] || { echo "no NDK at $NDK; install ndk;$NDK_VERSION with sdkmanager" >&2; exit 1; }
-TC="$(echo "$NDK"/toolchains/llvm/prebuilt/*/bin)"
+# Use host clang with Android target instead of NDK's x86_64 clang
+TC="$(which clang)"
+TARGET="aarch64-linux-android29"
 
 CFLAGS="-fstack-protector-strong -Oz"
 LDFLAGS="-Wl,--as-needed -Wl,-z,relro,-z,now"
@@ -91,14 +93,14 @@ Checking for HAVE_INCOHERENT_MMAP: OK
 Checking getconf large file support flags work: OK
 EOF
 (cd "$WORK/talloc-$TALLOC" &&
-  CC="$TC/aarch64-linux-android29-clang" AR="$TC/llvm-ar" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" \
+  CC="$TC --target=$TARGET" AR="$TC" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" \
     ./configure --prefix=/unused --disable-rpath --disable-python --cross-compile --cross-answers=cross-answers.txt &&
   make -j"$(getconf _NPROCESSORS_ONLN)") >>"$WORK/build.log" 2>&1 || { tail -30 "$WORK/build.log" >&2; exit 1; }
 cp "$WORK/talloc-$TALLOC/talloc.h" "$DEPS/include/"
 cp -L "$WORK/talloc-$TALLOC/bin/default/libtalloc.so.2" "$DEPS/lib/libtalloc.so"
 
 echo "building libandroid-shmem"
-CC="$TC/aarch64-linux-android24-clang" CFLAGS="$CFLAGS -Wno-error=implicit-function-declaration -D_PATH_TMP='\"/data/data/com.termux/files/usr/tmp/\"'" \
+CC="$TC --target=aarch64-linux-android24" CFLAGS="$CFLAGS -Wno-error=implicit-function-declaration -D_PATH_TMP='\"/data/data/com.termux/files/usr/tmp/\"'" \
   LDFLAGS="$LDFLAGS" make -C "$WORK/libandroid-shmem-$SHMEM" libandroid-shmem.so >>"$WORK/build.log" 2>&1 || { tail -30 "$WORK/build.log" >&2; exit 1; }
 cp "$WORK/libandroid-shmem-$SHMEM/shm.h" "$DEPS/include/sys/"
 cp "$WORK/libandroid-shmem-$SHMEM/libandroid-shmem.so" "$DEPS/lib/"
@@ -114,15 +116,15 @@ build() {
     LDFLAGS="-L$DEPS/lib $LDFLAGS" \
     PROOT_UNBUNDLE_LOADER=/unused \
     make -C "$SRC/src" -j"$(getconf _NPROCESSORS_ONLN)" PROOT_WITH_LIBANDROID_SHMEM=true \
-    CC="$TC/aarch64-linux-android29-clang" LD="$TC/aarch64-linux-android29-clang" \
-    STRIP="$TC/llvm-strip" OBJCOPY="$TC/llvm-objcopy" OBJDUMP="$TC/llvm-objdump" \
+    CC="$TC --target=$TARGET" LD="$TC --target=$TARGET" \
+    STRIP="llvm-strip" OBJCOPY="llvm-objcopy" OBJDUMP="llvm-objdump" \
     "$@" >>"$WORK/build.log" 2>&1 || { tail -30 "$WORK/build.log" >&2; exit 1; }
 }
 build loader/loader
 # proot jumps into the loader at pokedata_workaround on kernels whose PTRACE_POKEDATA fails. The
 # makefile finds the offset with the host's readelf and GNU awk (strtonum); without them it
 # silently writes 0, so compute it with the NDK's readelf instead.
-sym() { "$TC/llvm-readelf" -s "$SRC/src/loader/loader" | awk -v name="$1" '$8 == name { print $2 }'; }
+sym() { "llvm-readelf" -s "$SRC/src/loader/loader" | awk -v name="$1" '$8 == name { print $2 }'; }
 OFFSET=$(( 0x$(sym pokedata_workaround) - 0x$(sym _start) ))
 [ "$OFFSET" -gt 0 ] || { echo "can't find pokedata_workaround in the loader" >&2; exit 1; }
 printf '#include <unistd.h>\nconst ssize_t offset_to_pokedata_workaround=%d;\n' "$OFFSET" >"$SRC/src/loader/loader-info.c"
@@ -133,14 +135,14 @@ mkdir -p "$OUT"
 # libc of its own. It travels in jniLibs like the rest and linux/Proot.kt copies it into the rootfs.
 # It must come from the same checkout as patch 0003 (FASTPATH_VERSION in both).
 echo "building the fast lane library"
-"$TC/clang" --target=aarch64-linux-gnu -O2 -fPIC -shared -nostdlib -ffreestanding -fvisibility=hidden \
+"clang" --target=aarch64-linux-gnu -O2 -fPIC -shared -nostdlib -ffreestanding -fvisibility=hidden \
   -mno-outline-atomics -fno-stack-protector -Wall -Wextra -Werror -fuse-ld=lld -Wl,-z,now -Wl,--build-id=none \
   -o "$OUT/libfastpath.so" "$ROOT/patches/proot/fastpath/fastpath.c"
 cp "$SRC/src/proot" "$OUT/libproot.so"
 cp "$SRC/src/loader/loader" "$OUT/libproot-loader.so"
-"$TC/llvm-strip" "$OUT/libproot.so"
+"llvm-strip" "$OUT/libproot.so"
 cp "$DEPS/lib/libtalloc.so" "$DEPS/lib/libandroid-shmem.so" "$OUT/"
-"$TC/llvm-strip" "$OUT/libtalloc.so" "$OUT/libandroid-shmem.so"
+"llvm-strip" "$OUT/libtalloc.so" "$OUT/libandroid-shmem.so"
 # Android only extracts lib*.so from the APK, so rename the DT_NEEDED entry
 # libtalloc.so.2 -> libtalloc.so (same length, NUL padded) instead of relying
 # on a runtime symlink.
@@ -150,6 +152,6 @@ chmod 755 "$OUT"/*.so
 # stops the build when they have changed since. Not for another source tree.
 if [ -z "${PROOT_SRC:-}" ]; then
   (cd "$ROOT" && { echo scripts/fetch-proot.sh; find patches/proot -type f -not -name '.*' | LC_ALL=C sort; } |
-    xargs cat | shasum -a 256 | cut -d' ' -f1) >"$OUT/.source"
+    xargs cat | sha256sum | cut -d' ' -f1) >"$OUT/.source"
 fi
 ls -la "$OUT"

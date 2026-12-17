@@ -60,6 +60,7 @@ android {
         }
     }
 
+
     // Play's language splits would carry only the phone's language; settings can pick another (AppLanguage).
     bundle { language { enableSplit = false } }
 
