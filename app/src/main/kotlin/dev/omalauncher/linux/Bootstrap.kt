@@ -28,12 +28,13 @@ import java.net.HttpURLConnection
 import java.security.DigestInputStream
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
+import org.apache.commons.compress.compressors.zstandard.ZstdCompressorInputStream
 import java.util.zip.GZIPInputStream
 import kotlin.concurrent.thread
 
 private const val TAG = "bootstrap"
-private const val ROOTFS_URL = "http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz"
-private const val TARBALL = "ArchLinuxARM-aarch64-latest.tar.gz"
+private const val ROOTFS_URL = "https://github.com/omadeck/agentic-rootfs/releases/latest/download/agentic-rootfs.tar.zst"
+private const val TARBALL = "agentic-rootfs.tar.zst"
 
 private const val NETWORK_TRIES = 3
 
@@ -470,7 +471,13 @@ class Bootstrap(
         provisioner.forgetAll()
         val total = tarball.length()
         val counter = CountingInputStream(tarball.inputStream())
-        TarArchiveInputStream(GZIPInputStream(BufferedInputStream(counter, 1 shl 16), 1 shl 16)).use { tar ->
+        val buffered = BufferedInputStream(counter, 1 shl 16)
+        val decompressor = if (tarball.name.endsWith(".tar.zst") || tarball.name.endsWith(".zst")) {
+            ZstdCompressorInputStream(buffered)
+        } else {
+            GZIPInputStream(buffered, 1 shl 16)
+        }
+        TarArchiveInputStream(decompressor).use { tar ->
             var count = 0
             while (true) {
                 checkCancelled()

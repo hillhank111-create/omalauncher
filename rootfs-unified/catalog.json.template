@@ -1,0 +1,22 @@
+{
+  "latest": {
+    "version": "1.0.0",
+    "date": "2026-01-15",
+    "base": "archlinux",
+    "architecture": "aarch64",
+    "url": "https://github.com/omadeck/omadeck-rootfs/releases/download/v1.0.0/rootfs.tar.zst",
+    "sha256": "REPLACE_WITH_ACTUAL_SHA256",
+    "size": 0
+  },
+  "versions": [
+    {
+      "version": "1.0.0",
+      "date": "2026-01-15",
+      "base": "archlinux",
+      "architecture": "aarch64",
+      "url": "https://github.com/omadeck/omadeck-rootfs/releases/download/v1.0.0/rootfs.tar.zst",
+      "sha256": "REPLACE_WITH_ACTUAL_SHA256",
+      "size": 0
+    }
+  ]
+}

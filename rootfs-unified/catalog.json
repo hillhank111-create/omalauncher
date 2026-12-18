@@ -1,0 +1,22 @@
+{
+  "latest": {
+    "version": "agentic-2026.01.15",
+    "date": "2026-01-15",
+    "base": "archlinux",
+    "architecture": "aarch64",
+    "url": "https://github.com/omadeck/agentic-rootfs/releases/download/vagentic-2026.01.15/agentic-rootfs-agentic-2026.01.15.tar.zst",
+    "sha256": "REPLACE_WITH_ACTUAL_SHA256_AFTER_BUILD",
+    "size": 0
+  },
+  "versions": [
+    {
+      "version": "agentic-2026.01.15",
+      "date": "2026-01-15",
+      "base": "archlinux",
+      "architecture": "aarch64",
+      "url": "https://github.com/omadeck/agentic-rootfs/releases/download/vagentic-2026.01.15/agentic-rootfs-agentic-2026.01.15.tar.zst",
+      "sha256": "REPLACE_WITH_ACTUAL_SHA256_AFTER_BUILD",
+      "size": 0
+    }
+  ]
+}

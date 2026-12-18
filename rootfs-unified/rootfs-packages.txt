@@ -1,0 +1,402 @@
+# Unified rootfs packages for omadeck (home + gaming mode)
+# Base: Arch Linux (rolling, smaller, Omalauncher's choice)
+# Built with: mkarchiso or pacstrap, then tar.zst for distribution
+
+# ===== CORE SYSTEM =====
+base
+base-devel
+linux-api-headers
+glibc
+gcc-libs
+binutils
+findutils
+grep
+sed
+gawk
+bash
+coreutils
+util-linux
+systemd-libs
+systemd-sysvcompat
+pacman
+pacman-mirrorlist
+archlinux-keyring
+ca-certificates
+ca-certificates-utils
+openssl
+gnutls
+curl
+wget
+git
+rsync
+tar
+gzip
+bzip2
+xz
+zstd
+unzip
+p7zip
+jq
+less
+vim
+nano
+htop
+btop
+man-db
+man-pages
+which
+sudo
+polkit
+dbus
+dbus-broker
+systemd
+udev
+kbd
+kmod
+hwdata
+pciutils
+usbutils
+lsb-release
+
+# ===== NETWORK =====
+networkmanager
+networkmanager-openrc
+iwd
+dhcpcd
+dnsmasq
+openresolv
+iproute2
+iptables
+nftables
+firewalld
+avahi
+nss-mdns
+ssh
+openssh
+sshfs
+rclone
+
+# ===== WAYLAND / GRAPHICS =====
+wayland
+wayland-protocols
+wayland-utils
+libdrm
+mesa
+mesa-demos
+vulkan-icd-loader
+vulkan-headers
+vulkan-tools
+glslang
+spirv-tools
+shaderc
+libglvnd
+egl-wayland
+libva
+libva-mesa-driver
+mesa-vdpau
+vulkan-radeon
+vulkan-intel
+vulkan-nouveau
+vulkan-swrast
+vulkan-mesa-layers
+# GPU vendor specific (installed based on hardware)
+# amdgpu-top
+# intel-gpu-tools
+# nvidia-utils (proprietary, optional)
+
+# ===== GAMESCOPE / STEAM / GAMING =====
+gamescope
+steam
+steam-native-runtime
+# Proton/GE-Proton (downloaded at runtime)
+# wine
+# wine-gecko
+# wine-mono
+# winetricks
+dxvk
+vkd3d
+vkd3d-proton
+lib32-vulkan-icd-loader
+lib32-mesa
+lib32-gcc-libs
+lib32-glibc
+lib32-libdrm
+lib32-libva
+lib32-libva-mesa-driver
+lib32-vulkan-radeon
+lib32-vulkan-intel
+lib32-vulkan-nouveau
+lib32-vulkan-swrast
+# Feral GameMode
+gamemode
+lib32-gamemode
+# MangoHud
+mangohud
+lib32-mangohud
+# GOG Galaxy (via Wine)
+# Epic Games (via Wine)
+# Ubisoft Connect (via Wine)
+# Battle.net (via Wine)
+# EA App (via Wine)
+
+# ===== FLATPAK / CONTAINERS =====
+flatpak
+flatpak-builder
+ostree
+bubblewrap
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+xdg-desktop-portal-wlr
+xdg-desktop-portal-kde
+# AppImage support
+libfuse2
+fuse3
+# Distrobox / Podman (optional)
+# podman
+# distrobox
+
+# ===== AUDIO =====
+pipewire
+pipewire-audio
+pipewire-pulse
+pipewire-jack
+wireplumber
+libpipewire
+gst-plugin-pipewire
+pavucontrol
+pamixer
+alsa-utils
+alsa-plugins
+alsa-lib
+lib32-alsa-lib
+lib32-alsa-plugins
+# Android audio sinks (built separately)
+# module-aaudio-sink
+# module-directaudio-native-sink
+
+# ===== PYTHON / AGENT RUNTIME =====
+python
+python-pip
+python-virtualenv
+python-setuptools
+python-wheel
+python-requests
+python-websocket-client
+python-pyyaml
+python-toml
+python-jsonschema
+python-aiohttp
+python-asyncssh
+python-cryptography
+python-pillow
+python-numpy
+# Node.js for some agents
+nodejs
+npm
+# Deno (optional)
+# deno
+# Bun (optional)
+# bun
+
+# ===== OWL WIDGET RUNTIME =====
+# OWL compiler is pre-built (owlJar), widgets run via widget engine
+# Required for widget execution:
+webkit2gtk
+gtk3
+gtk4
+libadwaita
+libsoup3
+libxml2
+libxslt
+icu
+harfbuzz
+freetype2
+fontconfig
+cairo
+pango
+gdk-pixbuf2
+graphene
+librsvg
+# WebView for widgets
+webkit2gtk-5.0
+# JavaScript engine for OWL
+# quickjs or v8 (bundled in owlJar)
+
+# ===== DEVICE SYNC (omalauncher-sync) =====
+openssh
+rsync
+qrencode
+avahi
+nss-mdns
+sshpass
+inotify-tools
+jq
+bash-completion
+
+# ===== FONTS =====
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+noto-fonts-extra
+ttf-dejavu
+ttf-liberation
+ttf-ubuntu-font-family
+ttf-jetbrains-mono
+ttf-nerd-fonts-symbols
+# Android CJK font (bound from host)
+# NotoSansCJK-Regular.ttc
+
+# ===== DEVELOPMENT TOOLS (for agents) =====
+git
+github-cli
+ripgrep
+fd
+fzf
+bat
+eza
+delta
+lazygit
+lazydocker
+mise
+direnv
+shellcheck
+shfmt
+stylua
+prettier
+biome
+typescript
+tsx
+deno
+bun
+go
+rustup
+cargo
+# Language servers
+pyright
+ruff
+lua-language-server
+vscode-langservers-extracted
+yaml-language-server
+dockerfile-language-server
+bash-language-server
+vim-language-server
+
+# ===== TERMINAL / SHELL =====
+foot
+foot-terminfo
+fish
+zsh
+starship
+tmux
+screen
+neovim
+micro
+helix
+
+# ===== SYSTEM MONITORING =====
+btop
+htop
+iotop
+iftop
+nethogs
+powertop
+turbostat
+stress-ng
+sysstat
+lm_sensors
+# GPU monitoring
+radeontop
+intel-gpu-tools
+nvtop
+
+# ===== ARCHIVE / COMPRESSION =====
+tar
+gzip
+bzip2
+xz
+zstd
+lz4
+lzop
+unrar
+unzip
+p7zip
+cpio
+rpm2cpio
+dtrx
+
+# ===== CRYPTO / SECURITY =====
+gnupg
+age
+sops
+pass
+pwgen
+keepassxc
+openssl
+gnutls
+libsecret
+gnome-keyring
+
+# ===== VIRTUALIZATION (optional, for agents) =====
+# qemu
+# libvirt
+# virt-manager
+# edk2-ovmf
+# swtpm
+
+# ===== PRINTING (optional) =====
+# cups
+# cups-pdf
+# system-config-printer
+
+# ===== BLUETOOTH =====
+bluez
+bluez-utils
+bluez-hid2hci
+bluez-plugins
+bluez-libs
+blueman
+
+# ===== POWER MANAGEMENT =====
+upower
+acpid
+tlp
+tlp-rdw
+thermald
+cpupower
+
+# ===== ANDROID INTEGRATION =====
+# proot (built separately, not from pacman)
+# libandroid-shmem (built separately)
+# talloc (built separately)
+# fastpath (built separately)
+# bwrap-shim (asset)
+
+# ===== OMALAUNCHER SPECIFIC =====
+# Widget runtime deps (already covered above)
+# Theme system deps
+tomlplusplus
+# Sync deps (already covered)
+
+# ===== DROIDDECK SPECIFIC =====
+# gamescope (already covered)
+# Steam (already covered)
+# mangohud (already covered)
+# gamemode (already covered)
+# xboxdrv (optional)
+# xboxdrv
+# ds4drv (optional)
+
+# ===== CLEANUP / MINIMAL =====
+# Remove after build:
+# man-db
+# man-pages
+# doc packages
+# locale packages (keep en_US, en_GB)
+# firmware packages (linux-firmware - too big, load from host)
+# kernel (provided by host)
+# mkinitcpio
+# bootloader (grub, systemd-boot)
+
+# ===== VERSION PINNING =====
+# Pin versions in rootfs-build.json for reproducibility
+# See rootfs-build.json for exact versions

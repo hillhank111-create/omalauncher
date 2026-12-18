@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<game-mode-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <performance>
+        <feature android:name="android:gpu_clock_boost" android:value="true" />
+        <feature android:name="android:cpu_clock_boost" android:value="true" />
+    </performance>
+    <battery>
+        <feature android:name="android:battery_saver" android:value="false" />
+    </battery>
+</game-mode-config>

@@ -1,0 +1,41 @@
+{
+  "version": "1.0.0",
+  "date": "2026-01-15",
+  "base": "archlinux",
+  "architecture": "aarch64",
+  "description": "Unified rootfs for omadeck - home mode + gaming mode",
+  "packages": "rootfs-packages.txt",
+  "pinnedVersions": {
+    "base": "2026.01.01",
+    "linux-api-headers": "6.12-1",
+    "glibc": "2.40-5",
+    "gcc-libs": "14.2.1-2",
+    "mesa": "24.3.1-1",
+    "vulkan-icd-loader": "1.4.309-1",
+    "wayland": "1.23.0-1",
+    "gamescope": "3.15.8-1",
+    "steam": "1.0.0.81-1",
+    "flatpak": "1.15.11-1",
+    "pipewire": "1.2.7-1",
+    "python": "3.13.1-1",
+    "nodejs": "22.13.0-1",
+    "proot": "5.1.107.102",
+    "talloc": "2.5.0",
+    "libandroid-shmem": "0.7"
+  },
+  "customBuildSteps": [
+    "install_proot",
+    "install_fastpath",
+    "install_owl_compiler",
+    "install_android_audio_sinks",
+    "setup_bwrap_shim",
+    "setup_omalauncher_dirs",
+    "setup_droiddeck_dirs",
+    "setup_agentic_update",
+    "cleanup_docs_locales"
+  ],
+  "rootfsSizeEstimateMB": 4500,
+  "compression": "zstd",
+  "compressionLevel": 19,
+  "sha256": "TO_BE_COMPUTED_AFTER_BUILD"
+}
